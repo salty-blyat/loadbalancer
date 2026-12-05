@@ -1,23 +1,32 @@
 services:
-  app1:
+  app-3000:
     build: ./app
+    container_name: app-3000
     environment:
-      SERVER_NAME: APP-01
+      - SERVER_NAME=APP-3000
+      - PORT=3000
+    ports:
+      - "3000:3000"
     restart: unless-stopped
 
-  app2:
+  app-3100:
     build: ./app
+    container_name: app-3100
     environment:
-      SERVER_NAME: APP-02
+      - SERVER_NAME=APP-3100
+      - PORT=3100
+    ports:
+      - "3100:3100"
     restart: unless-stopped
 
   nginx:
     image: nginx:alpine
-    ports:
-      - "8080:80"
+    container_name: loadbalancer-nginx
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
     depends_on:
-      - app1
-      - app2
+      - app-3000
+      - app-3100
     restart: unless-stopped
